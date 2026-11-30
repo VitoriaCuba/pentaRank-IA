@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PentaRank • Otimizador Inteligente de Catálogo</title>
+  <style>
+    :root {
+      --bg-page: #f6f8fc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef2ff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-soft: #e2e8f0;
+
+      --brand-blue: #1d6fe8;
+      --brand-blue-dark: #0f3b82;
+      --brand-purple: #5b6ee1;
+      --brand-purple-dark: #4338ca;
+      --brand-amber: #ffd84d;
+      --brand-amber-soft: #fef9c3;
+      --brand-amber-text: #854d0e;
+
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px -5px rgba(29, 111, 232, 0.14), 0 4px 10px -6px rgba(91, 110, 225, 0.1);
+      --radius-md: 12px;
+      --radius-lg: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-page); color: var(--text-primary); line-height: 1.5; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    header.site-header { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-soft); position: sticky; top: 0; z-index: 30; }
+    .nav-bar { display: flex; align-items: center; justify-content: space-between; height: 70px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-primary); }
+    .brand-logo { width: 36px; height: 36px; object-fit: contain; }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; color: var(--text-secondary); }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 14px; font-weight: 600; }
+    .nav-links a { color: var(--text-secondary); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--brand-blue); }
+
+    .pill-status { display: inline-flex; align-items: center; gap: 6px; background: var(--brand-amber-soft); color: var(--brand-amber-text); border: 1px solid #fde047; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #eab308; }
+
+    .hero { padding: 36px 0 24px; }
+    .hero-card { background: linear-gradient(120deg, #0f172a 0%, #0f3b82 55%, #4338ca 100%); color: #fff; border-radius: var(--radius-lg); padding: 34px; box-shadow: var(--shadow-md); display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: center; }
+    .hero-badge { display: inline-block; background: rgba(255, 216, 77, 0.2); color: #fef08a; border: 1px solid rgba(255, 216, 77, 0.45); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+    .hero h1 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .hero p { color: #e2e8f0; font-size: 14.5px; max-width: 58ch; margin-bottom: 20px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .btn { border: none; border-radius: 10px; font-size: 13px; font-weight: 700; padding: 10px 16px; cursor: pointer; transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+    .btn-primary { background: var(--brand-amber); color: #111827; }
+    .btn-primary:hover { background: #facc15; transform: translateY(-1px); }
+    .btn-secondary { background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); }
+    .btn-blue { background: linear-gradient(135deg, var(--brand-blue), var(--brand-purple)); color: #fff; }
+    .btn-approve { background: #16a34a; color: #fff; }
+    .btn-ghost { background: #fff; color: var(--text-secondary); border: 1px solid var(--border-soft); }
+
+    .hero-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .stat-box { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: var(--radius-md); padding: 16px; }
+    .stat-value { font-size: 22px; font-weight: 800; color: #fef08a; }
+    .stat-label { font-size: 12px; color: #e2e8f0; margin-top: 2px; }
+
+    main.app-main { padding: 12px 0 56px; display: flex; flex-direction: column; gap: 24px; }
+    .panel { background: var(--bg-surface); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm); }
+    .panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .panel-title { font-size: 17px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+    .step-chip { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--bg-subtle); color: var(--brand-purple-dark); }
+    .panel-sub { font-size: 13px; color: var(--text-secondary); }
+
+    .trends-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+    .trend-card { background: #f8fafc; border: 1px solid var(--border-soft); border-left: 4px solid var(--brand-blue); border-radius: 10px; padding: 10px 14px; font-size: 12.5px; }
+    .trend-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .trend-growth { background: var(--brand-amber-soft); color: var(--brand-amber-text); font-weight: 700; font-size: 11px; padding: 2px 7px; border-radius: 999px; }
+    .trend-meta { font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); border-bottom: 1px solid var(--border-soft); padding: 10px 12px; }
+    td { padding: 14px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    .sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 12px; color: var(--brand-blue-dark); }
+
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-low { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-mid { background: var(--brand-amber-soft); color: var(--brand-amber-text); }
+    .badge-high { background: var(--success-bg); color: var(--success-text); }
+
+    .opt-list { display: flex; flex-direction: column; gap: 16px; }
+    .opt-card { border: 1px solid var(--border-soft); background: #f8fafc; border-radius: var(--radius-md); padding: 18px; }
+    .opt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .opt-diff { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .diff-box { background: #fff; border: 1px solid var(--border-soft); border-radius: 10px; padding: 14px; font-size: 13px; }
+    .diff-box.after { border-color: #93c5fd; }
+    .diff-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+    .diff-label.before { color: var(--text-secondary); }
+    .diff-label.after { color: var(--brand-blue-dark); }
+    .diff-title { font-weight: 700; margin-bottom: 6px; color: var(--text-primary); }
+    .diff-desc { white-space: pre-line; color: var(--text-secondary); font-size: 12.5px; }
+
+    footer { border-top: 1px solid var(--border-soft); background: #fff; padding: 20px 0; font-size: 12.5px; color: var(--text-secondary); }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+
+    @media (max-width: 860px) {
+      .hero-card, .opt-diff { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="site-informativo.html">
+        <img src="assets/logo 2.png" alt="Logo PentaRank" class="brand-logo" />
+        <div>
+          <div class="brand-title">PentaRank</div>
+          <div class="brand-sub">Otimização de Catálogo &amp; Conversão</div>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="site-informativo.html">Site Informativo</a>
+        <a href="#tendencias">Tendências</a>
+        <a href="#auditoria">Auditoria</a>
+        <a href="#otimizacoes">Antes x Depois</a>
+      </nav>
+
+      <div class="pill-status" id="mode-badge">
+        <span class="dot"></span>
+        <span id="mode-text">Spring Boot • /api</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-card">
+        <div>
+          <span class="hero-badge">PentaRank • Identidade Integrada</span>
+          <h1>Catálogo Inteligente com Diagnóstico, IA Generativa e Loop de Conversão</h1>
+          <p>
+            Solução focada em tendências de busca, Quality Score automático, reescrita ancorada na ficha técnica e
+            aprovação com simulação de impacto em CTR e conversão.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="optimizeLowestScore()">Otimizar Produto Prioritário</button>
+            <a class="btn btn-secondary" href="site-informativo.html">Ver Site Informativo</a>
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-box"><div class="stat-value" id="stat-products">0</div><div class="stat-label">SKUs Monitorados</div></div>
+          <div class="stat-box"><div class="stat-value" id="stat-avg-score">--</div><div class="stat-label">Quality Score Médio</div></div>
+          <div class="stat-box"><div class="stat-value" id="stat-trends">0</div><div class="stat-label">Termos em Alta</div></div>
+          <div class="stat-box"><div class="stat-value" id="stat-applied">0</div><div class="stat-label">Otimizações Aplicadas</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container app-main">
+    <section class="panel" id="tendencias">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title"><span class="step-chip">01</span> Monitoramento de Termos Emergentes</h2>
+          <p class="panel-sub">Sinais de demanda agrupados por categoria e origem</p>
+        </div>
+      </div>
+      <div class="trends-grid" id="trends-list"></div>
+    </section>
+
+    <section class="panel" id="auditoria">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title"><span class="step-chip">02</span> Auditoria de Catálogo &amp; Priorização</h2>
+          <p class="panel-sub">Ordenado por maior oportunidade de melhoria (menor score primeiro)</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU / Categoria</th>
+              <th>Título &amp; Descrição Atual</th>
+              <th>Score</th>
+              <th>Diagnóstico</th>
+              <th>CTR / Conv.</th>
+              <th style="text-align: right;">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="products-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="otimizacoes">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title"><span class="step-chip">03</span> Revisão Antes x Depois &amp; Loop de Aprendizado</h2>
+          <p class="panel-sub">Compare a versão original com a proposta ancorada na ficha técnica</p>
+        </div>
+      </div>
+      <div class="opt-list" id="optimizations-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span><strong>PentaRank</strong> — Diagnóstico, geração ancorada em ficha técnica e simulação de aprendizado.</span>
+      <span><a href="site-informativo.html" style="color:var(--brand-blue);font-weight:700;text-decoration:none;">Site Informativo</a> • API em <code>/api</code></span>
+    </div>
+  </footer>
+
+  <script>
+    const API = "/api";
+    let state = { trends: [], products: [], optimizations: [] };
+
+    function scoreBadge(score) {
+      if (score < 50) return `<span class="badge badge-low">${score}/100</span>`;
+      if (score < 80) return `<span class="badge badge-mid">${score}/100</span>`;
+      return `<span class="badge badge-high">${score}/100</span>`;
+    }
+
+    function renderAll() {
+      const products = state.products || [];
+      const trends = state.trends || [];
+      const logs = state.optimizations || [];
+
+      const avgScore = products.length
+        ? Math.round(products.reduce((acc, p) => acc + p.qualityScore, 0) / products.length)
+        : 0;
+      const appliedCount = logs.filter(o => o.decision === "WINNER_APPLIED").length;
+
+      document.getElementById("stat-products").textContent = products.length;
+      document.getElementById("stat-avg-score").textContent = `${avgScore}/100`;
+      document.getElementById("stat-trends").textContent = trends.length;
+      document.getElementById("stat-applied").textContent = appliedCount;
+
+      document.getElementById("trends-list").innerHTML = trends.map(t => `
+        <div class="trend-card">
+          <div class="trend-top">
+            <strong>${t.keyword}</strong>
+            <span class="trend-growth">${t.growth}</span>
+          </div>
+          <div class="trend-meta">${t.source} • ${t.category}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("products-table").innerHTML = products.map(p => `
+        <tr>
+          <td>
+            <div class="sku">${p.sku}</div>
+            <div style="font-size:12px;color:var(--text-secondary)">${p.category}</div>
+          </td>
+          <td style="max-width:340px">
+            <div style="font-weight:600">${p.currentTitle}</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:3px">${p.currentDescription}</div>
+          </td>
+          <td>${scoreBadge(p.qualityScore)}</td>
+          <td style="font-size:12.5px;color:var(--text-secondary);max-width:250px">${p.diagnosticNotes}</td>
+          <td style="font-size:12.5px">
+            <div>CTR: <strong>${p.ctr}%</strong></div>
+            <div>Conv.: <strong>${p.conversionRate}%</strong></div>
+          </td>
+          <td style="text-align:right">
+            <button class="btn btn-blue" onclick="optimizeProduct(${p.id}, this)">Otimizar com IA</button>
+          </td>
+        </tr>
+      `).join("");
+
+      const optContainer = document.getElementById("optimizations-list");
+      if (!logs.length) {
+        optContainer.innerHTML = `<p class="panel-sub">Nenhuma otimização gerada ainda. Clique em <strong>Otimizar com IA</strong> em um produto acima.</p>`;
+        return;
+      }
+
+      optContainer.innerHTML = logs.map(log => {
+        const isApplied = log.decision === "WINNER_APPLIED";
+        const isRejected = log.decision === "REJECTED";
+
+        return `
+          <div class="opt-card">
+            <div class="opt-top">
+              <div style="font-size:12.5px;color:var(--text-secondary)">
+                <strong style="color:var(--text-primary)">${log.product?.sku || ""}</strong> • Termos aplicados:
+                <span style="color:var(--brand-blue-dark);font-weight:600">${log.appliedKeywords || "-"}</span>
+              </div>
+              <div>
+                ${isApplied
+                  ? `<span class="badge badge-high">Aplicado • CTR ${log.ctrBefore}% → ${log.ctrAfter}% | Conv ${log.conversionBefore}% → ${log.conversionAfter}%</span>`
+                  : isRejected
+                    ? `<span class="badge badge-low">Rejeitado</span>`
+                    : `<div style="display:flex;gap:8px;flex-wrap:wrap">
+                         <button class="btn btn-approve" onclick="approveLog(${log.id})">Aprovar &amp; Simular Resultado</button>
+                         <button class="btn btn-ghost" onclick="rejectLog(${log.id})">Descartar</button>
+                       </div>`
+                }
+              </div>
+            </div>
+            <div class="opt-diff">
+              <div class="diff-box">
+                <div class="diff-label before">Antes (Original)</div>
+                <div class="diff-title">${log.originalTitle}</div>
+                <div class="diff-desc">${log.originalDescription}</div>
+              </div>
+              <div class="diff-box after">
+                <div class="diff-label after">Depois (Gerado por IA + Regras)</div>
+                <div class="diff-title">${log.suggestedTitle}</div>
+                <div class="diff-desc">${log.suggestedDescription}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function refreshData() {
+      const [tRes, pRes, oRes] = await Promise.all([
+        fetch(`${API}/trends`),
+        fetch(`${API}/products`),
+        fetch(`${API}/optimizations`)
+      ]);
+      state.trends = await tRes.json();
+      state.products = await pRes.json();
+      state.optimizations = await oRes.json();
+      renderAll();
+    }
+
+    async function optimizeProduct(id, btn) {
+      const oldText = btn ? btn.textContent : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Gerando...";
+      }
+      try {
+        await fetch(`${API}/products/${id}/optimize`, { method: "POST" });
+        await refreshData();
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+      }
+    }
+
+    function optimizeLowestScore() {
+      if (state.products && state.products[0]) {
+        optimizeProduct(state.products[0].id);
+      }
+    }
+
+    async function approveLog(logId) {
+      await fetch(`${API}/optimizations/${logId}/approve`, { method: "POST" });
+      await refreshData();
+    }
+
+    async function rejectLog(logId) {
+      await fetch(`${API}/optimizations/${logId}/reject`, { method: "POST" });
+      await refreshData();
+    }
+
+    refreshData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PentaRank • Inteligência de Catálogo &amp; Conversão</title>
+  <style>
+    :root {
+      --pr-blue: #1d6fe8;
+      --pr-blue-dark: #0f3b82;
+      --pr-cyan: #2ab8ff;
+      --pr-indigo: #5b6ee1;
+      --pr-yellow: #ffd84d;
+      --pr-ink: #111827;
+      --pr-muted: #4b5563;
+      --pr-bg: #f8faff;
+      --pr-border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--pr-bg);
+      color: var(--pr-ink);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--pr-border);
+    }
+
+    .nav {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--pr-ink);
+    }
+
+    .brand img { width: 38px; height: 38px; object-fit: contain; }
+    .brand-name { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+    .brand-name span { color: var(--pr-blue); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav-links a { color: var(--pr-muted); text-decoration: none; }
+    .nav-links a:hover { color: var(--pr-blue); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pr-blue), var(--pr-indigo));
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(29, 111, 232, 0.25);
+    }
+
+    .btn-yellow { background: var(--pr-yellow); color: #111827; }
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .btn-outline { background: #fff; color: var(--pr-ink); border: 1px solid var(--pr-border); }
+
+    .slider-hero {
+      position: relative;
+      background: linear-gradient(135deg, #0b132b 0%, #112a5e 55%, #1e3a8a 100%);
+      color: #fff;
+      padding: 54px 0 48px;
+      overflow: hidden;
+    }
+
+    .slider-hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 120px;
+      background: url("assets/slider-bg.png") center bottom / cover no-repeat;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .tagline-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #ffffff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      margin-bottom: 16px;
+      max-width: 340px;
+    }
+
+    .tagline-pill img {
+      max-width: 310px;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .slider-hero h1 {
+      font-size: 35px;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+
+    .slider-hero p {
+      color: #e2e8f0;
+      font-size: 15px;
+      margin-bottom: 24px;
+      max-width: 54ch;
+    }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .hero-visual {
+      background: #ffffff;
+      border: 1px solid var(--pr-border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(11, 19, 43, 0.28);
+      text-align: center;
+    }
+
+    .hero-visual img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+
+    .pattern-strip {
+      width: 100%;
+      height: 54px;
+      background-image: url("assets/tour-bg.png");
+      background-repeat: repeat-x;
+      background-size: auto 54px;
+      opacity: 0.85;
+      border-bottom: 1px solid #eef2f7;
+    }
+
+    section.block { padding: 56px 0; }
+    .block-head { margin-bottom: 28px; max-width: 66ch; }
+    .kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--pr-blue);
+      margin-bottom: 8px;
+    }
+    .block-head h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .block-head p { color: var(--pr-muted); font-size: 15px; }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .pillar-card {
+      background: #fff;
+      border: 1px solid var(--pr-border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .pillar-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #eaf2ff;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+
+    .pillar-icon-wrap img { width: 22px; height: 22px; object-fit: contain; }
+    .pillar-card h3 { font-size: 17px; margin-bottom: 8px; }
+    .pillar-card p { font-size: 14px; color: var(--pr-muted); }
+
+    .access-card {
+      background: #fff;
+      border: 1px solid var(--pr-border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 10px 28px rgba(15, 59, 130, 0.06);
+    }
+
+    .wave-footer { margin-top: 24px; background: #fff; border-top: 1px solid var(--pr-border); }
+    .wave-art { width: 100%; display: block; max-height: 150px; object-fit: cover; }
+    .footer-bar {
+      padding: 20px 0 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--pr-muted);
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid, .pillars-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .slider-hero h1 { font-size: 29px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#inicio" class="brand">
+        <img src="assets/logo 2.png" alt="Marca PentaRank" />
+        <div class="brand-name">Penta<span>Rank</span></div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#pilares">Como Funciona</a>
+        <a href="#aplicacao">Aplicação</a>
+      </nav>
+
+      <a href="#aplicacao" class="btn btn-primary">Abrir Solução</a>
+    </div>
+  </header>
+
+  <section class="slider-hero" id="inicio">
+    <div class="container hero-grid">
+      <div>
+        <div class="tagline-pill">
+          <img src="assets/PK.png" alt="A inteligência impulsiona o futuro" />
+        </div>
+        <h1>Diagnóstico, IA Generativa e Conversão para Catálogos de E-commerce</h1>
+        <p>
+          A <strong>PentaRank</strong> identifica termos emergentes de busca, avalia a qualidade de cada SKU e reescreve
+          títulos e descrições com base estrita na ficha técnica — unindo dados, automação e validação contínua.
+        </p>
+        <div class="hero-actions">
+          <a href="#aplicacao" class="btn btn-yellow">Acessar Painel PentaRank</a>
+          <a href="#pilares" class="btn btn-outline-light">Conhecer os Pilares</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img src="assets/IMG1_2.png" alt="Diagrama PentaRank: Tecnologia, Inteligência Artificial, Decisões Orientadas por Dados, Análise de Dados e Automação" />
+      </div>
+    </div>
+  </section>
+
+  <div class="pattern-strip" aria-hidden="true"></div>
+
+  <section class="block" id="pilares">
+    <div class="container">
+      <div class="block-head">
+        <span class="kicker">Arquitetura da Solução</span>
+        <h2>Cinco eixos integrados para elevar relevância, CTR e conversão</h2>
+        <p>
+          Cada anúncio é auditado antes da reescrita, garantindo aderência às especificações técnicas oficiais e
+          acompanhamento do impacto após a aprovação.
+        </p>
+      </div>
+
+      <div class="pillars-grid">
+        <div class="pillar-card">
+          <div class="pillar-icon-wrap"><img src="assets/logo 2.png" alt="" /></div>
+          <h3>Tendências de Busca &amp; Análise de Dados</h3>
+          <p>Cruza termos em alta por categoria com o desempenho atual de CTR e conversão de cada produto.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon-wrap"><img src="assets/logo 2.png" alt="" /></div>
+          <h3>IA Generativa com Compliance Técnico</h3>
+          <p>Gera títulos e descrições alinhados às especificações reais do produto, evitando invenção de atributos.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon-wrap"><img src="assets/logo 2.png" alt="" /></div>
+          <h3>Automação &amp; Loop de Aprendizado</h3>
+          <p>Permite revisar antes e depois, aprovar ou descartar sugestões e simular ganhos de performance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="aplicacao">
+    <div class="container">
+      <div class="access-card">
+        <div class="block-head" style="margin-bottom: 20px;">
+          <span class="kicker">Ambiente Interativo</span>
+          <h2>Acesse o otimizador de catálogo da PentaRank</h2>
+        </div>
+        <div class="hero-actions">
+          <a href="preview-standalone.html" class="btn btn-primary">Abrir Preview Standalone</a>
+          <a href="index.html" class="btn btn-outline">Abrir Painel Conectado (/api)</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="wave-footer">
+    <img src="assets/footer.png" alt="" class="wave-art" aria-hidden="true" />
+    <div class="container footer-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="assets/logo 2.png" alt="PentaRank" style="width:24px;height:24px;object-fit:contain;" />
+        <strong>PentaRank</strong> • Solução de Otimização de Catálogo
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
